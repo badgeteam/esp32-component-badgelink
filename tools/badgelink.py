@@ -222,9 +222,22 @@ class BadgelinkConnection:
         self.conn.flush()
         # Discard all the bytes previously sent by the badge.
         self.conn.read_all()
-        
+
         # Send the initial sync packet.
-        self.sync()
+        try:
+            self.sync()
+        except TimeoutError:
+            if not isinstance(self.conn, Serial):
+                raise
+            # The badge might be in debug mode, where USB exposes the serial/JTAG
+            # peripheral for log output instead of Badgelink. Sending this magic
+            # string switches the firmware over to Badgelink-over-serial mode.
+            self.conn.write(b'BADGESERIAL\n')
+            self.conn.flush()
+            time.sleep(0.2)
+            self.rxbuf = b""
+            self.conn.read_all()
+            self.sync()
     
     def sync(self, tries = 3):
         """

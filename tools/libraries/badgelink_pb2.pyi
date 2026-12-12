@@ -66,6 +66,61 @@ class XferReq(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     XferContinue: _ClassVar[XferReq]
     XferAbort: _ClassVar[XferReq]
     XferFinish: _ClassVar[XferReq]
+
+class ImageFormat(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    ImageFormatPng: _ClassVar[ImageFormat]
+
+class NavigationKey(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    NavKeyNone: _ClassVar[NavigationKey]
+    NavKeyEsc: _ClassVar[NavigationKey]
+    NavKeyLeft: _ClassVar[NavigationKey]
+    NavKeyRight: _ClassVar[NavigationKey]
+    NavKeyUp: _ClassVar[NavigationKey]
+    NavKeyDown: _ClassVar[NavigationKey]
+    NavKeyHome: _ClassVar[NavigationKey]
+    NavKeyEnd: _ClassVar[NavigationKey]
+    NavKeyPageUp: _ClassVar[NavigationKey]
+    NavKeyPageDown: _ClassVar[NavigationKey]
+    NavKeyMenu: _ClassVar[NavigationKey]
+    NavKeyStart: _ClassVar[NavigationKey]
+    NavKeySelect: _ClassVar[NavigationKey]
+    NavKeyReturn: _ClassVar[NavigationKey]
+    NavKeySuper: _ClassVar[NavigationKey]
+    NavKeyTab: _ClassVar[NavigationKey]
+    NavKeyBackspace: _ClassVar[NavigationKey]
+    NavKeySpaceLeft: _ClassVar[NavigationKey]
+    NavKeySpaceMiddle: _ClassVar[NavigationKey]
+    NavKeySpaceRight: _ClassVar[NavigationKey]
+    NavKeyF1: _ClassVar[NavigationKey]
+    NavKeyF2: _ClassVar[NavigationKey]
+    NavKeyF3: _ClassVar[NavigationKey]
+    NavKeyF4: _ClassVar[NavigationKey]
+    NavKeyF5: _ClassVar[NavigationKey]
+    NavKeyF6: _ClassVar[NavigationKey]
+    NavKeyF7: _ClassVar[NavigationKey]
+    NavKeyF8: _ClassVar[NavigationKey]
+    NavKeyF9: _ClassVar[NavigationKey]
+    NavKeyF10: _ClassVar[NavigationKey]
+    NavKeyF11: _ClassVar[NavigationKey]
+    NavKeyF12: _ClassVar[NavigationKey]
+    NavKeyGamepadA: _ClassVar[NavigationKey]
+    NavKeyGamepadB: _ClassVar[NavigationKey]
+    NavKeyGamepadX: _ClassVar[NavigationKey]
+    NavKeyGamepadY: _ClassVar[NavigationKey]
+    NavKeyJoystickPress: _ClassVar[NavigationKey]
+    NavKeyVolumeUp: _ClassVar[NavigationKey]
+    NavKeyVolumeDown: _ClassVar[NavigationKey]
+
+class InputAction(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    InputActionNone: _ClassVar[InputAction]
+    InputActionSdCard: _ClassVar[InputAction]
+    InputActionAudioJack: _ClassVar[InputAction]
+    InputActionPowerButton: _ClassVar[InputAction]
+    InputActionFpgaCdone: _ClassVar[InputAction]
+    InputActionPmicFault: _ClassVar[InputAction]
 FsActionList: FsActionType
 FsActionDelete: FsActionType
 FsActionMkdir: FsActionType
@@ -108,6 +163,52 @@ UsbModeDevice: UsbMode
 XferContinue: XferReq
 XferAbort: XferReq
 XferFinish: XferReq
+ImageFormatPng: ImageFormat
+NavKeyNone: NavigationKey
+NavKeyEsc: NavigationKey
+NavKeyLeft: NavigationKey
+NavKeyRight: NavigationKey
+NavKeyUp: NavigationKey
+NavKeyDown: NavigationKey
+NavKeyHome: NavigationKey
+NavKeyEnd: NavigationKey
+NavKeyPageUp: NavigationKey
+NavKeyPageDown: NavigationKey
+NavKeyMenu: NavigationKey
+NavKeyStart: NavigationKey
+NavKeySelect: NavigationKey
+NavKeyReturn: NavigationKey
+NavKeySuper: NavigationKey
+NavKeyTab: NavigationKey
+NavKeyBackspace: NavigationKey
+NavKeySpaceLeft: NavigationKey
+NavKeySpaceMiddle: NavigationKey
+NavKeySpaceRight: NavigationKey
+NavKeyF1: NavigationKey
+NavKeyF2: NavigationKey
+NavKeyF3: NavigationKey
+NavKeyF4: NavigationKey
+NavKeyF5: NavigationKey
+NavKeyF6: NavigationKey
+NavKeyF7: NavigationKey
+NavKeyF8: NavigationKey
+NavKeyF9: NavigationKey
+NavKeyF10: NavigationKey
+NavKeyF11: NavigationKey
+NavKeyF12: NavigationKey
+NavKeyGamepadA: NavigationKey
+NavKeyGamepadB: NavigationKey
+NavKeyGamepadX: NavigationKey
+NavKeyGamepadY: NavigationKey
+NavKeyJoystickPress: NavigationKey
+NavKeyVolumeUp: NavigationKey
+NavKeyVolumeDown: NavigationKey
+InputActionNone: InputAction
+InputActionSdCard: InputAction
+InputActionAudioJack: InputAction
+InputActionPowerButton: InputAction
+InputActionFpgaCdone: InputAction
+InputActionPmicFault: InputAction
 
 class AppfsActionReq(_message.Message):
     __slots__ = ("metadata", "slug", "type", "crc32", "list_offset")
@@ -318,7 +419,7 @@ class Packet(_message.Message):
     def __init__(self, request: _Optional[_Union[Request, _Mapping]] = ..., response: _Optional[_Union[Response, _Mapping]] = ..., sync: _Optional[bool] = ..., serial: _Optional[int] = ...) -> None: ...
 
 class Request(_message.Message):
-    __slots__ = ("upload_chunk", "appfs_action", "fs_action", "nvs_action", "start_app", "xfer_ctrl", "version_req", "set_usb_mode", "device_info")
+    __slots__ = ("upload_chunk", "appfs_action", "fs_action", "nvs_action", "start_app", "xfer_ctrl", "version_req", "set_usb_mode", "device_info", "screenshot", "input_event")
     UPLOAD_CHUNK_FIELD_NUMBER: _ClassVar[int]
     APPFS_ACTION_FIELD_NUMBER: _ClassVar[int]
     FS_ACTION_FIELD_NUMBER: _ClassVar[int]
@@ -328,6 +429,8 @@ class Request(_message.Message):
     VERSION_REQ_FIELD_NUMBER: _ClassVar[int]
     SET_USB_MODE_FIELD_NUMBER: _ClassVar[int]
     DEVICE_INFO_FIELD_NUMBER: _ClassVar[int]
+    SCREENSHOT_FIELD_NUMBER: _ClassVar[int]
+    INPUT_EVENT_FIELD_NUMBER: _ClassVar[int]
     upload_chunk: Chunk
     appfs_action: AppfsActionReq
     fs_action: FsActionReq
@@ -337,16 +440,19 @@ class Request(_message.Message):
     version_req: VersionReq
     set_usb_mode: SetUsbModeReq
     device_info: DeviceInfoReq
-    def __init__(self, upload_chunk: _Optional[_Union[Chunk, _Mapping]] = ..., appfs_action: _Optional[_Union[AppfsActionReq, _Mapping]] = ..., fs_action: _Optional[_Union[FsActionReq, _Mapping]] = ..., nvs_action: _Optional[_Union[NvsActionReq, _Mapping]] = ..., start_app: _Optional[_Union[StartAppReq, _Mapping]] = ..., xfer_ctrl: _Optional[_Union[XferReq, str]] = ..., version_req: _Optional[_Union[VersionReq, _Mapping]] = ..., set_usb_mode: _Optional[_Union[SetUsbModeReq, _Mapping]] = ..., device_info: _Optional[_Union[DeviceInfoReq, _Mapping]] = ...) -> None: ...
+    screenshot: ScreenshotReq
+    input_event: InputEventReq
+    def __init__(self, upload_chunk: _Optional[_Union[Chunk, _Mapping]] = ..., appfs_action: _Optional[_Union[AppfsActionReq, _Mapping]] = ..., fs_action: _Optional[_Union[FsActionReq, _Mapping]] = ..., nvs_action: _Optional[_Union[NvsActionReq, _Mapping]] = ..., start_app: _Optional[_Union[StartAppReq, _Mapping]] = ..., xfer_ctrl: _Optional[_Union[XferReq, str]] = ..., version_req: _Optional[_Union[VersionReq, _Mapping]] = ..., set_usb_mode: _Optional[_Union[SetUsbModeReq, _Mapping]] = ..., device_info: _Optional[_Union[DeviceInfoReq, _Mapping]] = ..., screenshot: _Optional[_Union[ScreenshotReq, _Mapping]] = ..., input_event: _Optional[_Union[InputEventReq, _Mapping]] = ...) -> None: ...
 
 class Response(_message.Message):
-    __slots__ = ("download_chunk", "appfs_resp", "fs_resp", "nvs_resp", "version_resp", "device_info_resp", "status_code")
+    __slots__ = ("download_chunk", "appfs_resp", "fs_resp", "nvs_resp", "version_resp", "device_info_resp", "screenshot_resp", "status_code")
     DOWNLOAD_CHUNK_FIELD_NUMBER: _ClassVar[int]
     APPFS_RESP_FIELD_NUMBER: _ClassVar[int]
     FS_RESP_FIELD_NUMBER: _ClassVar[int]
     NVS_RESP_FIELD_NUMBER: _ClassVar[int]
     VERSION_RESP_FIELD_NUMBER: _ClassVar[int]
     DEVICE_INFO_RESP_FIELD_NUMBER: _ClassVar[int]
+    SCREENSHOT_RESP_FIELD_NUMBER: _ClassVar[int]
     STATUS_CODE_FIELD_NUMBER: _ClassVar[int]
     download_chunk: Chunk
     appfs_resp: AppfsActionResp
@@ -354,8 +460,9 @@ class Response(_message.Message):
     nvs_resp: NvsActionResp
     version_resp: VersionResp
     device_info_resp: DeviceInfoResp
+    screenshot_resp: ScreenshotResp
     status_code: StatusCode
-    def __init__(self, download_chunk: _Optional[_Union[Chunk, _Mapping]] = ..., appfs_resp: _Optional[_Union[AppfsActionResp, _Mapping]] = ..., fs_resp: _Optional[_Union[FsActionResp, _Mapping]] = ..., nvs_resp: _Optional[_Union[NvsActionResp, _Mapping]] = ..., version_resp: _Optional[_Union[VersionResp, _Mapping]] = ..., device_info_resp: _Optional[_Union[DeviceInfoResp, _Mapping]] = ..., status_code: _Optional[_Union[StatusCode, str]] = ...) -> None: ...
+    def __init__(self, download_chunk: _Optional[_Union[Chunk, _Mapping]] = ..., appfs_resp: _Optional[_Union[AppfsActionResp, _Mapping]] = ..., fs_resp: _Optional[_Union[FsActionResp, _Mapping]] = ..., nvs_resp: _Optional[_Union[NvsActionResp, _Mapping]] = ..., version_resp: _Optional[_Union[VersionResp, _Mapping]] = ..., device_info_resp: _Optional[_Union[DeviceInfoResp, _Mapping]] = ..., screenshot_resp: _Optional[_Union[ScreenshotResp, _Mapping]] = ..., status_code: _Optional[_Union[StatusCode, str]] = ...) -> None: ...
 
 class StartAppReq(_message.Message):
     __slots__ = ("slug", "arg")
@@ -428,3 +535,67 @@ class HardwareIdentity(_message.Message):
     waver_rev_major: int
     waver_rev_minor: int
     def __init__(self, name: _Optional[str] = ..., vendor: _Optional[str] = ..., revision: _Optional[int] = ..., color: _Optional[str] = ..., region: _Optional[str] = ..., lora_module: _Optional[str] = ..., lcd_type: _Optional[str] = ..., uid: _Optional[bytes] = ..., mac: _Optional[bytes] = ..., waver_rev_major: _Optional[int] = ..., waver_rev_minor: _Optional[int] = ...) -> None: ...
+
+class ScreenshotReq(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class ScreenshotResp(_message.Message):
+    __slots__ = ("format", "width", "height", "size", "crc32")
+    FORMAT_FIELD_NUMBER: _ClassVar[int]
+    WIDTH_FIELD_NUMBER: _ClassVar[int]
+    HEIGHT_FIELD_NUMBER: _ClassVar[int]
+    SIZE_FIELD_NUMBER: _ClassVar[int]
+    CRC32_FIELD_NUMBER: _ClassVar[int]
+    format: ImageFormat
+    width: int
+    height: int
+    size: int
+    crc32: int
+    def __init__(self, format: _Optional[_Union[ImageFormat, str]] = ..., width: _Optional[int] = ..., height: _Optional[int] = ..., size: _Optional[int] = ..., crc32: _Optional[int] = ...) -> None: ...
+
+class NavigationEvent(_message.Message):
+    __slots__ = ("key", "modifiers", "state")
+    KEY_FIELD_NUMBER: _ClassVar[int]
+    MODIFIERS_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    key: NavigationKey
+    modifiers: int
+    state: bool
+    def __init__(self, key: _Optional[_Union[NavigationKey, str]] = ..., modifiers: _Optional[int] = ..., state: _Optional[bool] = ...) -> None: ...
+
+class KeyboardEvent(_message.Message):
+    __slots__ = ("utf8", "modifiers")
+    UTF8_FIELD_NUMBER: _ClassVar[int]
+    MODIFIERS_FIELD_NUMBER: _ClassVar[int]
+    utf8: str
+    modifiers: int
+    def __init__(self, utf8: _Optional[str] = ..., modifiers: _Optional[int] = ...) -> None: ...
+
+class ActionEvent(_message.Message):
+    __slots__ = ("type", "state")
+    TYPE_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    type: InputAction
+    state: bool
+    def __init__(self, type: _Optional[_Union[InputAction, str]] = ..., state: _Optional[bool] = ...) -> None: ...
+
+class ScancodeEvent(_message.Message):
+    __slots__ = ("scancode", "state")
+    SCANCODE_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    scancode: int
+    state: bool
+    def __init__(self, scancode: _Optional[int] = ..., state: _Optional[bool] = ...) -> None: ...
+
+class InputEventReq(_message.Message):
+    __slots__ = ("navigation", "keyboard", "action", "scancode")
+    NAVIGATION_FIELD_NUMBER: _ClassVar[int]
+    KEYBOARD_FIELD_NUMBER: _ClassVar[int]
+    ACTION_FIELD_NUMBER: _ClassVar[int]
+    SCANCODE_FIELD_NUMBER: _ClassVar[int]
+    navigation: NavigationEvent
+    keyboard: KeyboardEvent
+    action: ActionEvent
+    scancode: ScancodeEvent
+    def __init__(self, navigation: _Optional[_Union[NavigationEvent, _Mapping]] = ..., keyboard: _Optional[_Union[KeyboardEvent, _Mapping]] = ..., action: _Optional[_Union[ActionEvent, _Mapping]] = ..., scancode: _Optional[_Union[ScancodeEvent, _Mapping]] = ...) -> None: ...

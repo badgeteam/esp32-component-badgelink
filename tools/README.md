@@ -151,6 +151,61 @@ Hardware identity:
   WAVER rev:   1.0
 ```
 
+### Screenshots
+
+To save an image of what is currently shown on the screen of the device you can use the `screenshot` command:
+
+```
+./badgelink.sh screenshot home.png
+```
+
+The image is stored as a PNG file. If you leave out the filename the image is stored as `screenshot-<date>-<time>.png` in the current directory.
+
+Example output:
+
+```
+Saved 800x480 PNG image (14699 bytes) to home.png
+```
+
+### Emulating input
+
+The `input` command injects input events into the device, as if they came from its own keyboard or buttons. This allows you to control the device from your computer, for example to automate testing.
+
+#### Pressing a key
+
+```
+./badgelink.sh input key right
+```
+
+This presses and releases a navigation key. Run `./badgelink.sh input key --help` for the list of key names, such as `up`, `down`, `left`, `right`, `return`, `esc`, `f1` to `f12` and `volume_up`.
+
+Modifier keys can be held during the key press using the `--modifiers` option, which takes a comma-separated list of modifiers (`shift`, `ctrl`, `alt`, `super`, `fn` and `capslock`, or `shift_l`, `shift_r`, `ctrl_l`, `ctrl_r`, `alt_l`, `alt_r`, `super_l` and `super_r` to pick a side):
+
+```
+./badgelink.sh input key f5 --modifiers fn
+```
+
+Use `--press` to only press the key (keeping it held down) and `--release` to only release it.
+
+#### Typing text
+
+```
+./badgelink.sh input type "Hello world"
+```
+
+This sends one keyboard event for every character of the text, for example to fill in a text field.
+
+#### Other input events
+
+```
+./badgelink.sh input action power_button
+./badgelink.sh input scancode 0x1c
+```
+
+The `action` command activates and deactivates an input action (`power_button`, `sd_card`, `audio_jack`, `fpga_cdone` or `pmic_fault`), the `scancode` command presses and releases a key by its PC (set 1) scancode. Both accept the `--press` and `--release` options.
+
+Injected events are placed directly in the input event queue of the device and bypass input hooks. Functions the launcher implements as input hooks, such as the volume keys, therefore do not react to injected events.
+
 ### NVS (Non-volitile storage)
 
 NVS is a partition on the flash which contains a key-value store for settings. Using BadgeLink you can list which keys are in use and read, write and delete the entries.

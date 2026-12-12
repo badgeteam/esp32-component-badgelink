@@ -6,7 +6,9 @@ idf_component_register(
 		badgelink_appfs.c
 		badgelink_deviceinfo.c
 		badgelink_fs.c
+		badgelink_input.c
 		badgelink_nvs.c
+		badgelink_screenshot.c
 		badgelink_startapp.c
 		badgelink_setusbmode.c
 		badgelink.c

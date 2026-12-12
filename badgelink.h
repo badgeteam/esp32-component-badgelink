@@ -62,6 +62,67 @@ typedef struct {
 // registered, the request is answered with StatusNotSupported.
 typedef bool (*badgelink_device_info_cb_t)(badgelink_device_info_t* out);
 
+// Encoding of the image produced by a screenshot callback.
+typedef enum {
+    BADGELINK_IMAGE_FORMAT_PNG = 0,
+} badgelink_image_format_t;
+
+// Encoded image of the screen contents, filled in by a screenshot callback.
+typedef struct {
+    badgelink_image_format_t format;
+    uint32_t                 width;
+    uint32_t                 height;
+    // Encoded image data, allocated with malloc(). Badgelink takes ownership
+    // and releases it with free() once the transfer to the host has ended.
+    uint8_t*                 data;
+    size_t                   size;
+} badgelink_screenshot_t;
+
+// Callback invoked to capture the screen contents for a Screenshot request.
+// Return false if no image could be produced. If no callback is registered,
+// the request is answered with StatusNotSupported.
+typedef bool (*badgelink_screenshot_cb_t)(badgelink_screenshot_t* out);
+
+// Kind of input event a connected badgelink host asks to inject.
+typedef enum {
+    BADGELINK_INPUT_EVENT_NAVIGATION = 0,
+    BADGELINK_INPUT_EVENT_KEYBOARD   = 1,
+    BADGELINK_INPUT_EVENT_ACTION     = 2,
+    BADGELINK_INPUT_EVENT_SCANCODE   = 3,
+} badgelink_input_event_type_t;
+
+// Input event requested by a connected badgelink host. Navigation keys,
+// action types, scancodes and modifier bits are numbered like their
+// counterparts in the badge-bsp input API (bsp_input_navigation_key_t,
+// bsp_input_action_type_t, bsp_input_scancode_t and BSP_INPUT_MODIFIER_*).
+typedef struct {
+    badgelink_input_event_type_t type;
+    union {
+        struct {
+            uint32_t key;
+            uint32_t modifiers;
+            bool     state;
+        } navigation;
+        struct {
+            char     utf8[7];
+            uint32_t modifiers;
+        } keyboard;
+        struct {
+            uint32_t type;
+            bool     state;
+        } action;
+        struct {
+            uint32_t scancode;
+            bool     state;
+        } scancode;
+    };
+} badgelink_input_event_t;
+
+// Callback invoked to inject an input event for an InputEvent request.
+// Return false if the event could not be delivered. If no callback is
+// registered, the request is answered with StatusNotSupported.
+typedef bool (*badgelink_input_event_cb_t)(badgelink_input_event_t const* event);
+
 // Register the prepare-device-for-app-launch callback. Pass NULL to clear.
 void badgelink_set_prepare_device_callback(badgelink_prepare_device_cb_t cb);
 
@@ -70,6 +131,12 @@ void badgelink_set_usb_mode_callback(badgelink_set_usb_mode_cb_t cb);
 
 // Register the device-information callback. Pass NULL to clear.
 void badgelink_set_device_info_callback(badgelink_device_info_cb_t cb);
+
+// Register the screenshot callback. Pass NULL to clear.
+void badgelink_set_screenshot_callback(badgelink_screenshot_cb_t cb);
+
+// Register the input event callback. Pass NULL to clear.
+void badgelink_set_input_event_callback(badgelink_input_event_cb_t cb);
 
 // Prepare the data for the BadgeLink service to start.
 void badgelink_init();

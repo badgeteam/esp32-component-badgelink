@@ -90,6 +90,33 @@ PB_BIND(badgelink_DeviceInfoResp, badgelink_DeviceInfoResp, 2)
 PB_BIND(badgelink_HardwareIdentity, badgelink_HardwareIdentity, AUTO)
 
 
+PB_BIND(badgelink_ScreenshotReq, badgelink_ScreenshotReq, AUTO)
+
+
+PB_BIND(badgelink_ScreenshotResp, badgelink_ScreenshotResp, AUTO)
+
+
+PB_BIND(badgelink_NavigationEvent, badgelink_NavigationEvent, AUTO)
+
+
+PB_BIND(badgelink_KeyboardEvent, badgelink_KeyboardEvent, AUTO)
+
+
+PB_BIND(badgelink_ActionEvent, badgelink_ActionEvent, AUTO)
+
+
+PB_BIND(badgelink_ScancodeEvent, badgelink_ScancodeEvent, AUTO)
+
+
+PB_BIND(badgelink_InputEventReq, badgelink_InputEventReq, AUTO)
+
+
+
+
+
+
+
+
 
 
 

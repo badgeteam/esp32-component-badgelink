@@ -7,8 +7,10 @@
 #include "badgelink_appfs.h"
 #include "badgelink_deviceinfo.h"
 #include "badgelink_fs.h"
+#include "badgelink_input.h"
 #include "badgelink_internal.h"
 #include "badgelink_nvs.h"
+#include "badgelink_screenshot.h"
 #include "badgelink_setusbmode.h"
 #include "badgelink_startapp.h"
 #include "cobs.h"
@@ -41,6 +43,8 @@ static usb_callback_t                usb_send_data_cb  = NULL;
 static badgelink_prepare_device_cb_t prepare_device_cb = NULL;
 static badgelink_set_usb_mode_cb_t   set_usb_mode_cb   = NULL;
 static badgelink_device_info_cb_t    device_info_cb    = NULL;
+static badgelink_screenshot_cb_t     screenshot_cb     = NULL;
+static badgelink_input_event_cb_t    input_event_cb    = NULL;
 
 void badgelink_set_prepare_device_callback(badgelink_prepare_device_cb_t cb) {
     prepare_device_cb = cb;
@@ -52,6 +56,14 @@ void badgelink_set_usb_mode_callback(badgelink_set_usb_mode_cb_t cb) {
 
 void badgelink_set_device_info_callback(badgelink_device_info_cb_t cb) {
     device_info_cb = cb;
+}
+
+void badgelink_set_screenshot_callback(badgelink_screenshot_cb_t cb) {
+    screenshot_cb = cb;
+}
+
+void badgelink_set_input_event_callback(badgelink_input_event_cb_t cb) {
+    input_event_cb = cb;
 }
 
 void badgelink_call_prepare_device(void) {
@@ -79,6 +91,28 @@ bool badgelink_call_device_info(badgelink_device_info_t* out) {
         return false;
     }
     return device_info_cb(out);
+}
+
+bool badgelink_has_screenshot_callback(void) {
+    return screenshot_cb != NULL;
+}
+
+bool badgelink_call_screenshot(badgelink_screenshot_t* out) {
+    if (screenshot_cb == NULL) {
+        return false;
+    }
+    return screenshot_cb(out);
+}
+
+bool badgelink_has_input_event_callback(void) {
+    return input_event_cb != NULL;
+}
+
+bool badgelink_call_input_event(badgelink_input_event_t const* event) {
+    if (input_event_cb == NULL) {
+        return false;
+    }
+    return input_event_cb(event);
 }
 
 // Badgelink packet singleton used for both the request and its response.
@@ -217,6 +251,9 @@ static void xfer_stop(bool abnormal) {
         case BADGELINK_XFER_FS:
             badgelink_fs_xfer_stop(abnormal);
             break;
+        case BADGELINK_XFER_SCREENSHOT:
+            badgelink_screenshot_xfer_stop(abnormal);
+            break;
         default:
             break;
     }
@@ -267,6 +304,9 @@ static void xfer_download_chunk() {
             break;
         case BADGELINK_XFER_FS:
             badgelink_fs_xfer_download();
+            break;
+        case BADGELINK_XFER_SCREENSHOT:
+            badgelink_screenshot_xfer_download();
             break;
         default:
             ESP_LOGE(TAG, "Invalid internal transfer state");
@@ -381,6 +421,12 @@ static void handle_packet() {
             break;
         case badgelink_Request_device_info_tag:
             badgelink_deviceinfo_handle();
+            break;
+        case badgelink_Request_screenshot_tag:
+            badgelink_screenshot_handle();
+            break;
+        case badgelink_Request_input_event_tag:
+            badgelink_input_handle();
             break;
         default:
             badgelink_status_unsupported();

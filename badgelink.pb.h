@@ -70,6 +70,63 @@ typedef enum _badgelink_XferReq {
     badgelink_XferReq_XferFinish = 2
 } badgelink_XferReq;
 
+typedef enum _badgelink_ImageFormat {
+    badgelink_ImageFormat_ImageFormatPng = 0
+} badgelink_ImageFormat;
+
+/* Navigation keys, numbered like bsp_input_navigation_key_t in the badge-bsp. */
+typedef enum _badgelink_NavigationKey {
+    badgelink_NavigationKey_NavKeyNone = 0,
+    badgelink_NavigationKey_NavKeyEsc = 1,
+    badgelink_NavigationKey_NavKeyLeft = 2,
+    badgelink_NavigationKey_NavKeyRight = 3,
+    badgelink_NavigationKey_NavKeyUp = 4,
+    badgelink_NavigationKey_NavKeyDown = 5,
+    badgelink_NavigationKey_NavKeyHome = 6,
+    badgelink_NavigationKey_NavKeyEnd = 7,
+    badgelink_NavigationKey_NavKeyPageUp = 8,
+    badgelink_NavigationKey_NavKeyPageDown = 9,
+    badgelink_NavigationKey_NavKeyMenu = 10,
+    badgelink_NavigationKey_NavKeyStart = 11,
+    badgelink_NavigationKey_NavKeySelect = 12,
+    badgelink_NavigationKey_NavKeyReturn = 13,
+    badgelink_NavigationKey_NavKeySuper = 14,
+    badgelink_NavigationKey_NavKeyTab = 15,
+    badgelink_NavigationKey_NavKeyBackspace = 16,
+    badgelink_NavigationKey_NavKeySpaceLeft = 17,
+    badgelink_NavigationKey_NavKeySpaceMiddle = 18,
+    badgelink_NavigationKey_NavKeySpaceRight = 19,
+    badgelink_NavigationKey_NavKeyF1 = 20,
+    badgelink_NavigationKey_NavKeyF2 = 21,
+    badgelink_NavigationKey_NavKeyF3 = 22,
+    badgelink_NavigationKey_NavKeyF4 = 23,
+    badgelink_NavigationKey_NavKeyF5 = 24,
+    badgelink_NavigationKey_NavKeyF6 = 25,
+    badgelink_NavigationKey_NavKeyF7 = 26,
+    badgelink_NavigationKey_NavKeyF8 = 27,
+    badgelink_NavigationKey_NavKeyF9 = 28,
+    badgelink_NavigationKey_NavKeyF10 = 29,
+    badgelink_NavigationKey_NavKeyF11 = 30,
+    badgelink_NavigationKey_NavKeyF12 = 31,
+    badgelink_NavigationKey_NavKeyGamepadA = 32,
+    badgelink_NavigationKey_NavKeyGamepadB = 33,
+    badgelink_NavigationKey_NavKeyGamepadX = 34,
+    badgelink_NavigationKey_NavKeyGamepadY = 35,
+    badgelink_NavigationKey_NavKeyJoystickPress = 36,
+    badgelink_NavigationKey_NavKeyVolumeUp = 37,
+    badgelink_NavigationKey_NavKeyVolumeDown = 38
+} badgelink_NavigationKey;
+
+/* Input actions, numbered like bsp_input_action_type_t in the badge-bsp. */
+typedef enum _badgelink_InputAction {
+    badgelink_InputAction_InputActionNone = 0,
+    badgelink_InputAction_InputActionSdCard = 1,
+    badgelink_InputAction_InputActionAudioJack = 2,
+    badgelink_InputAction_InputActionPowerButton = 3,
+    badgelink_InputAction_InputActionFpgaCdone = 4,
+    badgelink_InputAction_InputActionPmicFault = 5
+} badgelink_InputAction;
+
 /* Struct definitions */
 typedef struct _badgelink_AppfsMetadata {
     char slug[48];
@@ -234,21 +291,6 @@ typedef struct _badgelink_DeviceInfoReq {
     char dummy_field;
 } badgelink_DeviceInfoReq;
 
-typedef struct _badgelink_Request {
-    pb_size_t which_req;
-    union _badgelink_Request_req {
-        badgelink_Chunk upload_chunk;
-        badgelink_AppfsActionReq appfs_action;
-        badgelink_FsActionReq fs_action;
-        badgelink_NvsActionReq nvs_action;
-        badgelink_StartAppReq start_app;
-        badgelink_XferReq xfer_ctrl;
-        badgelink_VersionReq version_req;
-        badgelink_SetUsbModeReq set_usb_mode;
-        badgelink_DeviceInfoReq device_info;
-    } req;
-} badgelink_Request;
-
 typedef PB_BYTES_ARRAY_T(16) badgelink_HardwareIdentity_uid_t;
 typedef PB_BYTES_ARRAY_T(6) badgelink_HardwareIdentity_mac_t;
 typedef struct _badgelink_HardwareIdentity {
@@ -274,6 +316,20 @@ typedef struct _badgelink_DeviceInfoResp {
     char board_name[32];
 } badgelink_DeviceInfoResp;
 
+typedef struct _badgelink_ScreenshotReq {
+    char dummy_field;
+} badgelink_ScreenshotReq;
+
+/* Describes the encoded image of the screen contents; the image itself is
+ downloaded with XferContinue requests and the transfer ended with XferFinish. */
+typedef struct _badgelink_ScreenshotResp {
+    badgelink_ImageFormat format;
+    uint32_t width;
+    uint32_t height;
+    uint32_t size;
+    uint32_t crc32;
+} badgelink_ScreenshotResp;
+
 typedef struct _badgelink_Response {
     badgelink_StatusCode status_code;
     pb_size_t which_resp;
@@ -284,8 +340,61 @@ typedef struct _badgelink_Response {
         badgelink_NvsActionResp nvs_resp;
         badgelink_VersionResp version_resp;
         badgelink_DeviceInfoResp device_info_resp;
+        badgelink_ScreenshotResp screenshot_resp;
     } resp;
 } badgelink_Response;
+
+typedef struct _badgelink_NavigationEvent {
+    badgelink_NavigationKey key;
+    uint32_t modifiers;
+    bool state;
+} badgelink_NavigationEvent;
+
+/* A typed character, encoded as UTF-8. */
+typedef struct _badgelink_KeyboardEvent {
+    char utf8[7];
+    uint32_t modifiers;
+} badgelink_KeyboardEvent;
+
+typedef struct _badgelink_ActionEvent {
+    badgelink_InputAction type;
+    bool state;
+} badgelink_ActionEvent;
+
+/* PC (set 1) scancode, numbered like bsp_input_scancode_t in the badge-bsp. */
+typedef struct _badgelink_ScancodeEvent {
+    uint32_t scancode;
+    bool state;
+} badgelink_ScancodeEvent;
+
+/* Inject an input event into the badge's input event queue, as if it came
+ from the badge's own keyboard or buttons. */
+typedef struct _badgelink_InputEventReq {
+    pb_size_t which_event;
+    union _badgelink_InputEventReq_event {
+        badgelink_NavigationEvent navigation;
+        badgelink_KeyboardEvent keyboard;
+        badgelink_ActionEvent action;
+        badgelink_ScancodeEvent scancode;
+    } event;
+} badgelink_InputEventReq;
+
+typedef struct _badgelink_Request {
+    pb_size_t which_req;
+    union _badgelink_Request_req {
+        badgelink_Chunk upload_chunk;
+        badgelink_AppfsActionReq appfs_action;
+        badgelink_FsActionReq fs_action;
+        badgelink_NvsActionReq nvs_action;
+        badgelink_StartAppReq start_app;
+        badgelink_XferReq xfer_ctrl;
+        badgelink_VersionReq version_req;
+        badgelink_SetUsbModeReq set_usb_mode;
+        badgelink_DeviceInfoReq device_info;
+        badgelink_ScreenshotReq screenshot;
+        badgelink_InputEventReq input_event;
+    } req;
+} badgelink_Request;
 
 typedef struct _badgelink_Packet {
     uint64_t serial;
@@ -327,6 +436,18 @@ extern "C" {
 #define _badgelink_XferReq_MAX badgelink_XferReq_XferFinish
 #define _badgelink_XferReq_ARRAYSIZE ((badgelink_XferReq)(badgelink_XferReq_XferFinish+1))
 
+#define _badgelink_ImageFormat_MIN badgelink_ImageFormat_ImageFormatPng
+#define _badgelink_ImageFormat_MAX badgelink_ImageFormat_ImageFormatPng
+#define _badgelink_ImageFormat_ARRAYSIZE ((badgelink_ImageFormat)(badgelink_ImageFormat_ImageFormatPng+1))
+
+#define _badgelink_NavigationKey_MIN badgelink_NavigationKey_NavKeyNone
+#define _badgelink_NavigationKey_MAX badgelink_NavigationKey_NavKeyVolumeDown
+#define _badgelink_NavigationKey_ARRAYSIZE ((badgelink_NavigationKey)(badgelink_NavigationKey_NavKeyVolumeDown+1))
+
+#define _badgelink_InputAction_MIN badgelink_InputAction_InputActionNone
+#define _badgelink_InputAction_MAX badgelink_InputAction_InputActionPmicFault
+#define _badgelink_InputAction_ARRAYSIZE ((badgelink_InputAction)(badgelink_InputAction_InputActionPmicFault+1))
+
 #define badgelink_AppfsActionReq_type_ENUMTYPE badgelink_FsActionType
 
 
@@ -365,6 +486,16 @@ extern "C" {
 
 
 
+#define badgelink_ScreenshotResp_format_ENUMTYPE badgelink_ImageFormat
+
+#define badgelink_NavigationEvent_key_ENUMTYPE badgelink_NavigationKey
+
+
+#define badgelink_ActionEvent_type_ENUMTYPE badgelink_InputAction
+
+
+
+
 /* Initializer values for message structs */
 #define badgelink_AppfsActionReq_init_default    {_badgelink_FsActionType_MIN, 0, {badgelink_AppfsMetadata_init_default}, 0, 0}
 #define badgelink_AppfsActionResp_init_default   {0, {badgelink_AppfsMetadata_init_default}, 0}
@@ -394,6 +525,13 @@ extern "C" {
 #define badgelink_DeviceInfoReq_init_default     {0}
 #define badgelink_DeviceInfoResp_init_default    {"", "", "", false, badgelink_HardwareIdentity_init_default, ""}
 #define badgelink_HardwareIdentity_init_default  {"", "", 0, "", "", "", "", {0, {0}}, {0, {0}}, 0, 0}
+#define badgelink_ScreenshotReq_init_default     {0}
+#define badgelink_ScreenshotResp_init_default    {_badgelink_ImageFormat_MIN, 0, 0, 0, 0}
+#define badgelink_NavigationEvent_init_default   {_badgelink_NavigationKey_MIN, 0, 0}
+#define badgelink_KeyboardEvent_init_default     {"", 0}
+#define badgelink_ActionEvent_init_default       {_badgelink_InputAction_MIN, 0}
+#define badgelink_ScancodeEvent_init_default     {0, 0}
+#define badgelink_InputEventReq_init_default     {0, {badgelink_NavigationEvent_init_default}}
 #define badgelink_AppfsActionReq_init_zero       {_badgelink_FsActionType_MIN, 0, {badgelink_AppfsMetadata_init_zero}, 0, 0}
 #define badgelink_AppfsActionResp_init_zero      {0, {badgelink_AppfsMetadata_init_zero}, 0}
 #define badgelink_AppfsList_init_zero            {0, {badgelink_AppfsMetadata_init_zero, badgelink_AppfsMetadata_init_zero, badgelink_AppfsMetadata_init_zero, badgelink_AppfsMetadata_init_zero, badgelink_AppfsMetadata_init_zero, badgelink_AppfsMetadata_init_zero, badgelink_AppfsMetadata_init_zero, badgelink_AppfsMetadata_init_zero}, 0}
@@ -422,6 +560,13 @@ extern "C" {
 #define badgelink_DeviceInfoReq_init_zero        {0}
 #define badgelink_DeviceInfoResp_init_zero       {"", "", "", false, badgelink_HardwareIdentity_init_zero, ""}
 #define badgelink_HardwareIdentity_init_zero     {"", "", 0, "", "", "", "", {0, {0}}, {0, {0}}, 0, 0}
+#define badgelink_ScreenshotReq_init_zero        {0}
+#define badgelink_ScreenshotResp_init_zero       {_badgelink_ImageFormat_MIN, 0, 0, 0, 0}
+#define badgelink_NavigationEvent_init_zero      {_badgelink_NavigationKey_MIN, 0, 0}
+#define badgelink_KeyboardEvent_init_zero        {"", 0}
+#define badgelink_ActionEvent_init_zero          {_badgelink_InputAction_MIN, 0}
+#define badgelink_ScancodeEvent_init_zero        {0, 0}
+#define badgelink_InputEventReq_init_zero        {0, {badgelink_NavigationEvent_init_zero}}
 
 /* Field tags (for use in manual encoding/decoding) */
 #define badgelink_AppfsMetadata_slug_tag         1
@@ -492,15 +637,6 @@ extern "C" {
 #define badgelink_VersionReq_client_version_tag  1
 #define badgelink_VersionResp_server_version_tag 1
 #define badgelink_VersionResp_negotiated_version_tag 2
-#define badgelink_Request_upload_chunk_tag       1
-#define badgelink_Request_appfs_action_tag       2
-#define badgelink_Request_fs_action_tag          3
-#define badgelink_Request_nvs_action_tag         4
-#define badgelink_Request_start_app_tag          5
-#define badgelink_Request_xfer_ctrl_tag          6
-#define badgelink_Request_version_req_tag        7
-#define badgelink_Request_set_usb_mode_tag       8
-#define badgelink_Request_device_info_tag        9
 #define badgelink_HardwareIdentity_name_tag      1
 #define badgelink_HardwareIdentity_vendor_tag    2
 #define badgelink_HardwareIdentity_revision_tag  3
@@ -517,6 +653,11 @@ extern "C" {
 #define badgelink_DeviceInfoResp_coprocessor_firmware_version_tag 3
 #define badgelink_DeviceInfoResp_identity_tag    4
 #define badgelink_DeviceInfoResp_board_name_tag  5
+#define badgelink_ScreenshotResp_format_tag      1
+#define badgelink_ScreenshotResp_width_tag       2
+#define badgelink_ScreenshotResp_height_tag      3
+#define badgelink_ScreenshotResp_size_tag        4
+#define badgelink_ScreenshotResp_crc32_tag       5
 #define badgelink_Response_status_code_tag       1
 #define badgelink_Response_download_chunk_tag    2
 #define badgelink_Response_appfs_resp_tag        3
@@ -524,6 +665,31 @@ extern "C" {
 #define badgelink_Response_nvs_resp_tag          5
 #define badgelink_Response_version_resp_tag      6
 #define badgelink_Response_device_info_resp_tag  7
+#define badgelink_Response_screenshot_resp_tag   8
+#define badgelink_NavigationEvent_key_tag        1
+#define badgelink_NavigationEvent_modifiers_tag  2
+#define badgelink_NavigationEvent_state_tag      3
+#define badgelink_KeyboardEvent_utf8_tag         1
+#define badgelink_KeyboardEvent_modifiers_tag    2
+#define badgelink_ActionEvent_type_tag           1
+#define badgelink_ActionEvent_state_tag          2
+#define badgelink_ScancodeEvent_scancode_tag     1
+#define badgelink_ScancodeEvent_state_tag        2
+#define badgelink_InputEventReq_navigation_tag   1
+#define badgelink_InputEventReq_keyboard_tag     2
+#define badgelink_InputEventReq_action_tag       3
+#define badgelink_InputEventReq_scancode_tag     4
+#define badgelink_Request_upload_chunk_tag       1
+#define badgelink_Request_appfs_action_tag       2
+#define badgelink_Request_fs_action_tag          3
+#define badgelink_Request_nvs_action_tag         4
+#define badgelink_Request_start_app_tag          5
+#define badgelink_Request_xfer_ctrl_tag          6
+#define badgelink_Request_version_req_tag        7
+#define badgelink_Request_set_usb_mode_tag       8
+#define badgelink_Request_device_info_tag        9
+#define badgelink_Request_screenshot_tag         10
+#define badgelink_Request_input_event_tag        11
 #define badgelink_Packet_serial_tag              1
 #define badgelink_Packet_request_tag             2
 #define badgelink_Packet_response_tag            3
@@ -698,7 +864,9 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (req,start_app,req.start_app),   5) \
 X(a, STATIC,   ONEOF,    UENUM,    (req,xfer_ctrl,req.xfer_ctrl),   6) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (req,version_req,req.version_req),   7) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (req,set_usb_mode,req.set_usb_mode),   8) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (req,device_info,req.device_info),   9)
+X(a, STATIC,   ONEOF,    MESSAGE,  (req,device_info,req.device_info),   9) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (req,screenshot,req.screenshot),  10) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (req,input_event,req.input_event),  11)
 #define badgelink_Request_CALLBACK NULL
 #define badgelink_Request_DEFAULT NULL
 #define badgelink_Request_req_upload_chunk_MSGTYPE badgelink_Chunk
@@ -709,6 +877,8 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (req,device_info,req.device_info),   9)
 #define badgelink_Request_req_version_req_MSGTYPE badgelink_VersionReq
 #define badgelink_Request_req_set_usb_mode_MSGTYPE badgelink_SetUsbModeReq
 #define badgelink_Request_req_device_info_MSGTYPE badgelink_DeviceInfoReq
+#define badgelink_Request_req_screenshot_MSGTYPE badgelink_ScreenshotReq
+#define badgelink_Request_req_input_event_MSGTYPE badgelink_InputEventReq
 
 #define badgelink_Response_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UENUM,    status_code,       1) \
@@ -717,7 +887,8 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (resp,appfs_resp,resp.appfs_resp),   3) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (resp,fs_resp,resp.fs_resp),   4) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (resp,nvs_resp,resp.nvs_resp),   5) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (resp,version_resp,resp.version_resp),   6) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (resp,device_info_resp,resp.device_info_resp),   7)
+X(a, STATIC,   ONEOF,    MESSAGE,  (resp,device_info_resp,resp.device_info_resp),   7) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (resp,screenshot_resp,resp.screenshot_resp),   8)
 #define badgelink_Response_CALLBACK NULL
 #define badgelink_Response_DEFAULT NULL
 #define badgelink_Response_resp_download_chunk_MSGTYPE badgelink_Chunk
@@ -726,6 +897,7 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (resp,device_info_resp,resp.device_info_resp)
 #define badgelink_Response_resp_nvs_resp_MSGTYPE badgelink_NvsActionResp
 #define badgelink_Response_resp_version_resp_MSGTYPE badgelink_VersionResp
 #define badgelink_Response_resp_device_info_resp_MSGTYPE badgelink_DeviceInfoResp
+#define badgelink_Response_resp_screenshot_resp_MSGTYPE badgelink_ScreenshotResp
 
 #define badgelink_StartAppReq_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, STRING,   slug,              1) \
@@ -779,6 +951,57 @@ X(a, STATIC,   SINGULAR, UINT32,   waver_rev_minor,  11)
 #define badgelink_HardwareIdentity_CALLBACK NULL
 #define badgelink_HardwareIdentity_DEFAULT NULL
 
+#define badgelink_ScreenshotReq_FIELDLIST(X, a) \
+
+#define badgelink_ScreenshotReq_CALLBACK NULL
+#define badgelink_ScreenshotReq_DEFAULT NULL
+
+#define badgelink_ScreenshotResp_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UENUM,    format,            1) \
+X(a, STATIC,   SINGULAR, UINT32,   width,             2) \
+X(a, STATIC,   SINGULAR, UINT32,   height,            3) \
+X(a, STATIC,   SINGULAR, UINT32,   size,              4) \
+X(a, STATIC,   SINGULAR, UINT32,   crc32,             5)
+#define badgelink_ScreenshotResp_CALLBACK NULL
+#define badgelink_ScreenshotResp_DEFAULT NULL
+
+#define badgelink_NavigationEvent_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UENUM,    key,               1) \
+X(a, STATIC,   SINGULAR, UINT32,   modifiers,         2) \
+X(a, STATIC,   SINGULAR, BOOL,     state,             3)
+#define badgelink_NavigationEvent_CALLBACK NULL
+#define badgelink_NavigationEvent_DEFAULT NULL
+
+#define badgelink_KeyboardEvent_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, STRING,   utf8,              1) \
+X(a, STATIC,   SINGULAR, UINT32,   modifiers,         2)
+#define badgelink_KeyboardEvent_CALLBACK NULL
+#define badgelink_KeyboardEvent_DEFAULT NULL
+
+#define badgelink_ActionEvent_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UENUM,    type,              1) \
+X(a, STATIC,   SINGULAR, BOOL,     state,             2)
+#define badgelink_ActionEvent_CALLBACK NULL
+#define badgelink_ActionEvent_DEFAULT NULL
+
+#define badgelink_ScancodeEvent_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UINT32,   scancode,          1) \
+X(a, STATIC,   SINGULAR, BOOL,     state,             2)
+#define badgelink_ScancodeEvent_CALLBACK NULL
+#define badgelink_ScancodeEvent_DEFAULT NULL
+
+#define badgelink_InputEventReq_FIELDLIST(X, a) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (event,navigation,event.navigation),   1) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (event,keyboard,event.keyboard),   2) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (event,action,event.action),   3) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (event,scancode,event.scancode),   4)
+#define badgelink_InputEventReq_CALLBACK NULL
+#define badgelink_InputEventReq_DEFAULT NULL
+#define badgelink_InputEventReq_event_navigation_MSGTYPE badgelink_NavigationEvent
+#define badgelink_InputEventReq_event_keyboard_MSGTYPE badgelink_KeyboardEvent
+#define badgelink_InputEventReq_event_action_MSGTYPE badgelink_ActionEvent
+#define badgelink_InputEventReq_event_scancode_MSGTYPE badgelink_ScancodeEvent
+
 extern const pb_msgdesc_t badgelink_AppfsActionReq_msg;
 extern const pb_msgdesc_t badgelink_AppfsActionResp_msg;
 extern const pb_msgdesc_t badgelink_AppfsList_msg;
@@ -807,6 +1030,13 @@ extern const pb_msgdesc_t badgelink_VersionResp_msg;
 extern const pb_msgdesc_t badgelink_DeviceInfoReq_msg;
 extern const pb_msgdesc_t badgelink_DeviceInfoResp_msg;
 extern const pb_msgdesc_t badgelink_HardwareIdentity_msg;
+extern const pb_msgdesc_t badgelink_ScreenshotReq_msg;
+extern const pb_msgdesc_t badgelink_ScreenshotResp_msg;
+extern const pb_msgdesc_t badgelink_NavigationEvent_msg;
+extern const pb_msgdesc_t badgelink_KeyboardEvent_msg;
+extern const pb_msgdesc_t badgelink_ActionEvent_msg;
+extern const pb_msgdesc_t badgelink_ScancodeEvent_msg;
+extern const pb_msgdesc_t badgelink_InputEventReq_msg;
 
 /* Defines for backwards compatibility with code written before nanopb-0.4.0 */
 #define badgelink_AppfsActionReq_fields &badgelink_AppfsActionReq_msg
@@ -837,9 +1067,17 @@ extern const pb_msgdesc_t badgelink_HardwareIdentity_msg;
 #define badgelink_DeviceInfoReq_fields &badgelink_DeviceInfoReq_msg
 #define badgelink_DeviceInfoResp_fields &badgelink_DeviceInfoResp_msg
 #define badgelink_HardwareIdentity_fields &badgelink_HardwareIdentity_msg
+#define badgelink_ScreenshotReq_fields &badgelink_ScreenshotReq_msg
+#define badgelink_ScreenshotResp_fields &badgelink_ScreenshotResp_msg
+#define badgelink_NavigationEvent_fields &badgelink_NavigationEvent_msg
+#define badgelink_KeyboardEvent_fields &badgelink_KeyboardEvent_msg
+#define badgelink_ActionEvent_fields &badgelink_ActionEvent_msg
+#define badgelink_ScancodeEvent_fields &badgelink_ScancodeEvent_msg
+#define badgelink_InputEventReq_fields &badgelink_InputEventReq_msg
 
 /* Maximum encoded size of messages (where known) */
 #define BADGELINK_BADGELINK_PB_H_MAX_SIZE        badgelink_Packet_size
+#define badgelink_ActionEvent_size               4
 #define badgelink_AppfsActionReq_size            142
 #define badgelink_AppfsActionResp_size           1039
 #define badgelink_AppfsList_size                 1030
@@ -856,6 +1094,9 @@ extern const pb_msgdesc_t badgelink_HardwareIdentity_msg;
 #define badgelink_FsStat_size                    41
 #define badgelink_FsUsage_size                   12
 #define badgelink_HardwareIdentity_size          190
+#define badgelink_InputEventReq_size             16
+#define badgelink_KeyboardEvent_size             14
+#define badgelink_NavigationEvent_size           10
 #define badgelink_NvsActionReq_size              4150
 #define badgelink_NvsActionResp_size             5129
 #define badgelink_NvsEntriesList_size            5126
@@ -864,6 +1105,9 @@ extern const pb_msgdesc_t badgelink_HardwareIdentity_msg;
 #define badgelink_Packet_size                    5148
 #define badgelink_Request_size                   4153
 #define badgelink_Response_size                  5134
+#define badgelink_ScancodeEvent_size             8
+#define badgelink_ScreenshotReq_size             0
+#define badgelink_ScreenshotResp_size            26
 #define badgelink_SetUsbModeReq_size             2
 #define badgelink_StartAppReq_size               179
 #define badgelink_VersionReq_size                6

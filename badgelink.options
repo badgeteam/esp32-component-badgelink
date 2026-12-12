@@ -32,3 +32,5 @@ badgelink.DeviceInfoResp.launcher_version max_size:32
 badgelink.DeviceInfoResp.radio_firmware_version max_size:32
 badgelink.DeviceInfoResp.coprocessor_firmware_version max_size:16
 badgelink.DeviceInfoResp.board_name max_size:32
+
+badgelink.KeyboardEvent.utf8 max_size:7

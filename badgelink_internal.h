@@ -16,6 +16,8 @@ typedef enum {
     BADGELINK_XFER_APPFS,
     // Internal filesystem file transfer.
     BADGELINK_XFER_FS,
+    // Screenshot image transfer.
+    BADGELINK_XFER_SCREENSHOT,
 } badgelink_xfer_t;
 
 // Capacity for the transmit/receive buffer.
@@ -52,6 +54,20 @@ bool badgelink_has_device_info_callback(void);
 // Internal: invoke the registered device-info callback. Returns false if
 // unset or if the callback itself reports failure.
 bool badgelink_call_device_info(badgelink_device_info_t* out);
+
+// Internal: returns true if a screenshot callback has been registered.
+bool badgelink_has_screenshot_callback(void);
+
+// Internal: invoke the registered screenshot callback. Returns false if
+// unset or if the callback itself reports failure.
+bool badgelink_call_screenshot(badgelink_screenshot_t* out);
+
+// Internal: returns true if an input event callback has been registered.
+bool badgelink_has_input_event_callback(void);
+
+// Internal: invoke the registered input event callback. Returns false if
+// unset or if the callback itself reports failure.
+bool badgelink_call_input_event(badgelink_input_event_t const* event);
 
 // Encode and send a packet.
 void badgelink_send_packet();

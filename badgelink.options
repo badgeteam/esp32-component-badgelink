@@ -1,0 +1,34 @@
+badgelink.StartAppReq.slug max_size:48
+badgelink.StartAppReq.arg max_size:128
+badgelink.AppfsMetadata.slug max_size:48
+badgelink.AppfsMetadata.title max_size:64
+badgelink.AppfsList.list max_count:8
+badgelink.AppfsActionReq.slug max_size:48
+badgelink.Chunk.data max_size:4096
+badgelink.FsActionReq.path max_size:1024
+badgelink.FsActionReq.dest_path max_size:1024
+badgelink.FsDirent.name max_size:256
+badgelink.FsDirentList.list max_count:16
+badgelink.NvsValue.stringval max_size:4096
+badgelink.NvsValue.blobval max_size:4096
+badgelink.NvsActionReq.namespc max_size:17
+badgelink.NvsActionReq.key max_size:17
+badgelink.NvsEntry.namespc max_size:17
+badgelink.NvsEntry.key max_size:17
+badgelink.NvsEntriesList.entries max_count:128
+
+badgelink.FsFilesystemEntry.name max_size:16
+badgelink.FsFilesystemList.filesystems max_count:4
+
+badgelink.HardwareIdentity.name max_size:17
+badgelink.HardwareIdentity.vendor max_size:24
+badgelink.HardwareIdentity.color max_size:24
+badgelink.HardwareIdentity.region max_size:3
+badgelink.HardwareIdentity.lora_module max_size:40
+badgelink.HardwareIdentity.lcd_type max_size:32
+badgelink.HardwareIdentity.uid max_size:16
+badgelink.HardwareIdentity.mac max_size:6
+badgelink.DeviceInfoResp.launcher_version max_size:32
+badgelink.DeviceInfoResp.radio_firmware_version max_size:32
+badgelink.DeviceInfoResp.coprocessor_firmware_version max_size:16
+badgelink.DeviceInfoResp.board_name max_size:32

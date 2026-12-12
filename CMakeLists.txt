@@ -4,6 +4,7 @@ idf_component_register(
 		nanopb/pb_decode.c
 		nanopb/pb_encode.c
 		badgelink_appfs.c
+		badgelink_deviceinfo.c
 		badgelink_fs.c
 		badgelink_nvs.c
 		badgelink_startapp.c
@@ -17,4 +18,5 @@ idf_component_register(
 	REQUIRES
 		appfs
 		nvs_flash
+		fatfs
 )

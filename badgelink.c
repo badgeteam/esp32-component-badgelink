@@ -5,6 +5,7 @@
 #include "badgelink.h"
 #include "assert.h"
 #include "badgelink_appfs.h"
+#include "badgelink_deviceinfo.h"
 #include "badgelink_fs.h"
 #include "badgelink_internal.h"
 #include "badgelink_nvs.h"
@@ -39,6 +40,7 @@ typedef struct {
 static usb_callback_t                usb_send_data_cb  = NULL;
 static badgelink_prepare_device_cb_t prepare_device_cb = NULL;
 static badgelink_set_usb_mode_cb_t   set_usb_mode_cb   = NULL;
+static badgelink_device_info_cb_t    device_info_cb    = NULL;
 
 void badgelink_set_prepare_device_callback(badgelink_prepare_device_cb_t cb) {
     prepare_device_cb = cb;
@@ -46,6 +48,10 @@ void badgelink_set_prepare_device_callback(badgelink_prepare_device_cb_t cb) {
 
 void badgelink_set_usb_mode_callback(badgelink_set_usb_mode_cb_t cb) {
     set_usb_mode_cb = cb;
+}
+
+void badgelink_set_device_info_callback(badgelink_device_info_cb_t cb) {
+    device_info_cb = cb;
 }
 
 void badgelink_call_prepare_device(void) {
@@ -62,6 +68,17 @@ void badgelink_call_set_usb_mode(badgelink_usb_mode_t mode) {
     if (set_usb_mode_cb != NULL) {
         set_usb_mode_cb(mode);
     }
+}
+
+bool badgelink_has_device_info_callback(void) {
+    return device_info_cb != NULL;
+}
+
+bool badgelink_call_device_info(badgelink_device_info_t* out) {
+    if (device_info_cb == NULL) {
+        return false;
+    }
+    return device_info_cb(out);
 }
 
 // Badgelink packet singleton used for both the request and its response.
@@ -361,6 +378,9 @@ static void handle_packet() {
             break;
         case badgelink_Request_set_usb_mode_tag:
             badgelink_setusbmode_handle();
+            break;
+        case badgelink_Request_device_info_tag:
+            badgelink_deviceinfo_handle();
             break;
         default:
             badgelink_status_unsupported();

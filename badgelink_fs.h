@@ -37,3 +37,5 @@ void badgelink_fs_rmdir();
 void badgelink_fs_copy();
 // Handle a FS rename request.
 void badgelink_fs_rename();
+// Handle a FS list-filesystems request.
+void badgelink_fs_list_filesystems();

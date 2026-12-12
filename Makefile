@@ -8,3 +8,9 @@ all: format
 .PHONY: format
 format:
 	find . -path ./nanopb -prune -o -name 'badgelink.pb.*' -prune -o \( -iname '*.h' -o -iname '*.c' -o -iname '*.cpp' \) -print | xargs clang-format -i
+
+.PHONY: protobuf
+protobuf:
+	./nanopb/generator/nanopb_generator.py badgelink.proto
+	$(MAKE) format
+

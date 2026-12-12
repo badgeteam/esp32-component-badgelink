@@ -46,6 +46,13 @@ bool badgelink_has_set_usb_mode_callback(void);
 // Internal: invoke the registered set-USB-mode callback. No-op if unset.
 void badgelink_call_set_usb_mode(badgelink_usb_mode_t mode);
 
+// Internal: returns true if a device-info callback has been registered.
+bool badgelink_has_device_info_callback(void);
+
+// Internal: invoke the registered device-info callback. Returns false if
+// unset or if the callback itself reports failure.
+bool badgelink_call_device_info(badgelink_device_info_t* out);
+
 // Encode and send a packet.
 void badgelink_send_packet();
 // Send a status response packet.

@@ -8,6 +8,7 @@
 #include "esp_crc.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_vfs_fat.h"
 #include "fcntl.h"
 #include "stdio.h"
 #include "string.h"
@@ -106,6 +107,9 @@ void badgelink_fs_handle() {
             break;
         case badgelink_FsActionType_FsActionRename:
             badgelink_fs_rename();
+            break;
+        case badgelink_FsActionType_FsActionListFilesystems:
+            badgelink_fs_list_filesystems();
             break;
         default:
             badgelink_status_unsupported();
@@ -445,6 +449,45 @@ void badgelink_fs_crc32() {
 
 // Handle a FS usage statistics request.
 void badgelink_fs_usage() {
+}
+
+// The real, statically-known mount points - not auto-discovered, since the
+// only filesystems this device ever mounts are the internal FAT partition
+// (always present) and the SD card (present only when inserted, which
+// esp_vfs_fat_info() below naturally fails for when it isn't).
+static struct {
+    char const* path;
+} const fs_mounts[] = {
+    {"/int"},
+    {"/sd"},
+};
+
+// Handle a FS list-filesystems request: every currently-mounted filesystem
+// with its size and usage, in one response instead of per-path queries.
+void badgelink_fs_list_filesystems() {
+    badgelink_packet.which_packet                           = badgelink_Packet_response_tag;
+    badgelink_packet.packet.response.status_code            = badgelink_StatusCode_StatusOk;
+    badgelink_packet.packet.response.which_resp             = badgelink_Response_fs_resp_tag;
+    badgelink_packet.packet.response.resp.fs_resp.which_val = badgelink_FsActionResp_filesystems_tag;
+    badgelink_FsFilesystemList* resp = &badgelink_packet.packet.response.resp.fs_resp.val.filesystems;
+    resp->filesystems_count          = 0;
+
+    size_t const max_count = sizeof(resp->filesystems) / sizeof(resp->filesystems[0]);
+    for (size_t i = 0; i < sizeof(fs_mounts) / sizeof(fs_mounts[0]) && resp->filesystems_count < max_count; i++) {
+        uint64_t total_bytes = 0;
+        uint64_t free_bytes  = 0;
+        if (esp_vfs_fat_info(fs_mounts[i].path, &total_bytes, &free_bytes) != ESP_OK) {
+            // Not currently mounted (e.g. no SD card inserted) - omit it.
+            continue;
+        }
+
+        badgelink_FsFilesystemEntry* entry = &resp->filesystems[resp->filesystems_count++];
+        strlcpy(entry->name, fs_mounts[i].path, sizeof(entry->name));
+        entry->size = (uint32_t)total_bytes;
+        entry->used = (uint32_t)(total_bytes - free_bytes);
+    }
+
+    badgelink_send_packet();
 }
 
 // Handle a FS rmdir request.

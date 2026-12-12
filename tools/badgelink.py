@@ -363,6 +363,8 @@ class BadgelinkConnection:
             request = Request(set_usb_mode=request)
         elif type(request) == VersionReq:
             request = Request(version_req=request)
+        elif type(request) == DeviceInfoReq:
+            request = Request(device_info=request)
         elif type(request) != Request:
             raise TypeError("Invalid request type")
         
@@ -467,6 +469,14 @@ class Badgelink:
         """
         self.conn.simple_request(SetUsbModeReq(mode=mode), timeout=self.def_timeout)
     
+    def device_info(self) -> DeviceInfoResp:
+        """
+        Get device information (firmware versions and hardware identity).
+
+        Raises `NotSupportedError` if the badge firmware doesn't implement this request.
+        """
+        return self.conn.simple_request(DeviceInfoReq(), timeout=self.def_timeout).device_info_resp
+
     def nvs_read(self, namespace: str, key: str, nvs_type: NvsValueType) -> NvsValue:
         """
         Read a value from the badge's NVS (Non-Volatile Storage).
@@ -777,6 +787,13 @@ class Badgelink:
 
             print("Done!")
     
+    def fs_list_filesystems(self) -> list[FsFilesystemEntry]:
+        """
+        List every currently-mounted filesystem on the badge with its size and usage.
+        """
+        resp = self.conn.simple_request(FsActionReq(type=FsActionListFilesystems), timeout=self.def_timeout).fs_resp
+        return list(resp.filesystems.filesystems)
+
     def fs_mkdir(self, path: str):
         """
         Create a directory on the badge.
@@ -966,6 +983,9 @@ if __name__ == "__main__":
             help_start_arg          = "Argument to pass to the app being started"
 
         if 1:
+            help_info               = "Show device information (firmware versions and hardware identity)"
+
+        if 1:
             help_mode               = "Switch the badge's USB peripheral mode"
             help_mode_target        = "Target mode: 'usb'/'debug' for flash/monitor, 'device'/'badgelink' for BadgeLink"
         
@@ -1008,12 +1028,17 @@ if __name__ == "__main__":
             help_fs_usage       = "Show filesystem usage statistics"
             help_fs_cp          = "Copy a file on the badge"
             help_fs_mv          = "Move/rename a file on the badge"
+            help_fs_info        = "List every currently-mounted filesystem with its size and usage"
     
     # ==== Start app parser ==== #
     if 1:
         p_start = subparsers.add_parser("start", help=help_start)
         p_start.add_argument("slug", type=appfs_slug, help=help_start_slug)
         p_start.add_argument("app_arg", type=app_arg, nargs="?", default="", help=help_start_arg)
+
+    # ==== Device info parser ==== #
+    if 1:
+        p_info = subparsers.add_parser("info", help=help_info)
 
     # ==== USB mode parser ==== #
     if 1:
@@ -1113,6 +1138,8 @@ if __name__ == "__main__":
         p_fs_mv.add_argument("source", type=fs_path, help="Source file path on badge")
         p_fs_mv.add_argument("dest", type=fs_path, help="Destination file path on badge")
 
+        p_fs_info = sub_fs.add_parser("info", help=help_fs_info)
+
     # ==== Implementations ==== #
     args = parser.parse_args()
     
@@ -1156,6 +1183,26 @@ if __name__ == "__main__":
         
         if args.request == "start":
             link.start_app(args.slug, args.app_arg)
+
+        elif args.request == "info":
+            info = link.device_info()
+            print(f"Board name:            {info.board_name}")
+            print(f"Launcher version:      {info.launcher_version}")
+            print(f"Radio firmware:        {info.radio_firmware_version}")
+            print(f"Coprocessor firmware:  {info.coprocessor_firmware_version}")
+            if info.HasField('identity'):
+                identity = info.identity
+                print("Hardware identity:")
+                print(f"  Name:        {identity.name}")
+                print(f"  Vendor:      {identity.vendor}")
+                print(f"  Revision:    {identity.revision}")
+                print(f"  Color:       {identity.color}")
+                print(f"  Region:      {identity.region}")
+                print(f"  LoRa module: {identity.lora_module}")
+                print(f"  LCD type:    {identity.lcd_type}")
+                print(f"  UID:         {identity.uid.hex()}")
+                print(f"  MAC:         {identity.mac.hex(':')}")
+                print(f"  WAVER rev:   {identity.waver_rev_major}.{identity.waver_rev_minor}")
 
         elif args.request == "mode":
             target_mode = UsbModeDebug if args.target in ("usb", "debug") else UsbModeDevice
@@ -1262,6 +1309,14 @@ if __name__ == "__main__":
 
             elif args.action == "mv":
                 link.fs_rename(args.source, args.dest)
+
+            elif args.action == "info":
+                entries = link.fs_list_filesystems()
+                if entries:
+                    print_table(["filesystem", "used", "size", "use%"], [
+                        [e.name, f"{e.used//1024}K", f"{e.size//1024}K", f"{e.used/e.size*100:.1f}%" if e.size else "n/a"]
+                        for e in entries
+                    ])
 
             else:
                 todo()

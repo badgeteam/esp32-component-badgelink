@@ -2,81 +2,143 @@ from google.protobuf.internal import containers as _containers
 from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message
-from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Mapping, Optional as _Optional, Union as _Union
+from collections.abc import Iterable as _Iterable, Mapping as _Mapping
+from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
-FsActionCopy: FsActionType
-FsActionCrc23: FsActionType
-FsActionDelete: FsActionType
-FsActionDownload: FsActionType
-FsActionGetUsage: FsActionType
+
+class FsActionType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    FsActionList: _ClassVar[FsActionType]
+    FsActionDelete: _ClassVar[FsActionType]
+    FsActionMkdir: _ClassVar[FsActionType]
+    FsActionUpload: _ClassVar[FsActionType]
+    FsActionDownload: _ClassVar[FsActionType]
+    FsActionStat: _ClassVar[FsActionType]
+    FsActionCrc23: _ClassVar[FsActionType]
+    FsActionGetUsage: _ClassVar[FsActionType]
+    FsActionRmdir: _ClassVar[FsActionType]
+    FsActionCopy: _ClassVar[FsActionType]
+    FsActionRename: _ClassVar[FsActionType]
+    FsActionListFilesystems: _ClassVar[FsActionType]
+
+class NvsActionType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    NvsActionList: _ClassVar[NvsActionType]
+    NvsActionRead: _ClassVar[NvsActionType]
+    NvsActionWrite: _ClassVar[NvsActionType]
+    NvsActionDelete: _ClassVar[NvsActionType]
+
+class NvsValueType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    NvsValueUint8: _ClassVar[NvsValueType]
+    NvsValueInt8: _ClassVar[NvsValueType]
+    NvsValueUint16: _ClassVar[NvsValueType]
+    NvsValueInt16: _ClassVar[NvsValueType]
+    NvsValueUint32: _ClassVar[NvsValueType]
+    NvsValueInt32: _ClassVar[NvsValueType]
+    NvsValueUint64: _ClassVar[NvsValueType]
+    NvsValueInt64: _ClassVar[NvsValueType]
+    NvsValueString: _ClassVar[NvsValueType]
+    NvsValueBlob: _ClassVar[NvsValueType]
+
+class StatusCode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    StatusOk: _ClassVar[StatusCode]
+    StatusNotSupported: _ClassVar[StatusCode]
+    StatusNotFound: _ClassVar[StatusCode]
+    StatusMalformed: _ClassVar[StatusCode]
+    StatusInternalError: _ClassVar[StatusCode]
+    StatusIllegalState: _ClassVar[StatusCode]
+    StatusNoSpace: _ClassVar[StatusCode]
+    StatusNotEmpty: _ClassVar[StatusCode]
+    StatusIsFile: _ClassVar[StatusCode]
+    StatusIsDir: _ClassVar[StatusCode]
+    StatusExists: _ClassVar[StatusCode]
+
+class UsbMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    UsbModeDebug: _ClassVar[UsbMode]
+    UsbModeDevice: _ClassVar[UsbMode]
+
+class XferReq(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    XferContinue: _ClassVar[XferReq]
+    XferAbort: _ClassVar[XferReq]
+    XferFinish: _ClassVar[XferReq]
 FsActionList: FsActionType
+FsActionDelete: FsActionType
 FsActionMkdir: FsActionType
-FsActionRename: FsActionType
-FsActionRmdir: FsActionType
-FsActionStat: FsActionType
 FsActionUpload: FsActionType
-NvsActionDelete: NvsActionType
+FsActionDownload: FsActionType
+FsActionStat: FsActionType
+FsActionCrc23: FsActionType
+FsActionGetUsage: FsActionType
+FsActionRmdir: FsActionType
+FsActionCopy: FsActionType
+FsActionRename: FsActionType
+FsActionListFilesystems: FsActionType
 NvsActionList: NvsActionType
 NvsActionRead: NvsActionType
 NvsActionWrite: NvsActionType
-NvsValueBlob: NvsValueType
-NvsValueInt16: NvsValueType
-NvsValueInt32: NvsValueType
-NvsValueInt64: NvsValueType
-NvsValueInt8: NvsValueType
-NvsValueString: NvsValueType
-NvsValueUint16: NvsValueType
-NvsValueUint32: NvsValueType
-NvsValueUint64: NvsValueType
+NvsActionDelete: NvsActionType
 NvsValueUint8: NvsValueType
-StatusExists: StatusCode
-StatusIllegalState: StatusCode
-StatusInternalError: StatusCode
-StatusIsDir: StatusCode
-StatusIsFile: StatusCode
+NvsValueInt8: NvsValueType
+NvsValueUint16: NvsValueType
+NvsValueInt16: NvsValueType
+NvsValueUint32: NvsValueType
+NvsValueInt32: NvsValueType
+NvsValueUint64: NvsValueType
+NvsValueInt64: NvsValueType
+NvsValueString: NvsValueType
+NvsValueBlob: NvsValueType
+StatusOk: StatusCode
+StatusNotSupported: StatusCode
+StatusNotFound: StatusCode
 StatusMalformed: StatusCode
+StatusInternalError: StatusCode
+StatusIllegalState: StatusCode
 StatusNoSpace: StatusCode
 StatusNotEmpty: StatusCode
-StatusNotFound: StatusCode
-StatusNotSupported: StatusCode
-StatusOk: StatusCode
+StatusIsFile: StatusCode
+StatusIsDir: StatusCode
+StatusExists: StatusCode
 UsbModeDebug: UsbMode
 UsbModeDevice: UsbMode
-XferAbort: XferReq
 XferContinue: XferReq
+XferAbort: XferReq
 XferFinish: XferReq
 
 class AppfsActionReq(_message.Message):
-    __slots__ = ["crc32", "list_offset", "metadata", "slug", "type"]
-    CRC32_FIELD_NUMBER: _ClassVar[int]
-    LIST_OFFSET_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("metadata", "slug", "type", "crc32", "list_offset")
     METADATA_FIELD_NUMBER: _ClassVar[int]
     SLUG_FIELD_NUMBER: _ClassVar[int]
     TYPE_FIELD_NUMBER: _ClassVar[int]
-    crc32: int
-    list_offset: int
+    CRC32_FIELD_NUMBER: _ClassVar[int]
+    LIST_OFFSET_FIELD_NUMBER: _ClassVar[int]
     metadata: AppfsMetadata
     slug: str
     type: FsActionType
+    crc32: int
+    list_offset: int
     def __init__(self, metadata: _Optional[_Union[AppfsMetadata, _Mapping]] = ..., slug: _Optional[str] = ..., type: _Optional[_Union[FsActionType, str]] = ..., crc32: _Optional[int] = ..., list_offset: _Optional[int] = ...) -> None: ...
 
 class AppfsActionResp(_message.Message):
-    __slots__ = ["crc32", "list", "metadata", "size", "usage"]
+    __slots__ = ("metadata", "crc32", "list", "usage", "size")
+    METADATA_FIELD_NUMBER: _ClassVar[int]
     CRC32_FIELD_NUMBER: _ClassVar[int]
     LIST_FIELD_NUMBER: _ClassVar[int]
-    METADATA_FIELD_NUMBER: _ClassVar[int]
-    SIZE_FIELD_NUMBER: _ClassVar[int]
     USAGE_FIELD_NUMBER: _ClassVar[int]
+    SIZE_FIELD_NUMBER: _ClassVar[int]
+    metadata: AppfsMetadata
     crc32: int
     list: AppfsList
-    metadata: AppfsMetadata
-    size: int
     usage: FsUsage
+    size: int
     def __init__(self, metadata: _Optional[_Union[AppfsMetadata, _Mapping]] = ..., crc32: _Optional[int] = ..., list: _Optional[_Union[AppfsList, _Mapping]] = ..., usage: _Optional[_Union[FsUsage, _Mapping]] = ..., size: _Optional[int] = ...) -> None: ...
 
 class AppfsList(_message.Message):
-    __slots__ = ["list", "total_size"]
+    __slots__ = ("list", "total_size")
     LIST_FIELD_NUMBER: _ClassVar[int]
     TOTAL_SIZE_FIELD_NUMBER: _ClassVar[int]
     list: _containers.RepeatedCompositeFieldContainer[AppfsMetadata]
@@ -84,65 +146,83 @@ class AppfsList(_message.Message):
     def __init__(self, list: _Optional[_Iterable[_Union[AppfsMetadata, _Mapping]]] = ..., total_size: _Optional[int] = ...) -> None: ...
 
 class AppfsMetadata(_message.Message):
-    __slots__ = ["size", "slug", "title", "version"]
-    SIZE_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("slug", "title", "version", "size")
     SLUG_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     VERSION_FIELD_NUMBER: _ClassVar[int]
-    size: int
+    SIZE_FIELD_NUMBER: _ClassVar[int]
     slug: str
     title: str
     version: int
+    size: int
     def __init__(self, slug: _Optional[str] = ..., title: _Optional[str] = ..., version: _Optional[int] = ..., size: _Optional[int] = ...) -> None: ...
 
 class Chunk(_message.Message):
-    __slots__ = ["data", "position"]
-    DATA_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("position", "data")
     POSITION_FIELD_NUMBER: _ClassVar[int]
-    data: bytes
+    DATA_FIELD_NUMBER: _ClassVar[int]
     position: int
+    data: bytes
     def __init__(self, position: _Optional[int] = ..., data: _Optional[bytes] = ...) -> None: ...
 
 class FsActionReq(_message.Message):
-    __slots__ = ["crc32", "dest_path", "list_offset", "path", "size", "type"]
-    CRC32_FIELD_NUMBER: _ClassVar[int]
-    DEST_PATH_FIELD_NUMBER: _ClassVar[int]
-    LIST_OFFSET_FIELD_NUMBER: _ClassVar[int]
-    PATH_FIELD_NUMBER: _ClassVar[int]
-    SIZE_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("type", "path", "crc32", "list_offset", "size", "dest_path")
     TYPE_FIELD_NUMBER: _ClassVar[int]
-    crc32: int
-    dest_path: str
-    list_offset: int
-    path: str
-    size: int
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    CRC32_FIELD_NUMBER: _ClassVar[int]
+    LIST_OFFSET_FIELD_NUMBER: _ClassVar[int]
+    SIZE_FIELD_NUMBER: _ClassVar[int]
+    DEST_PATH_FIELD_NUMBER: _ClassVar[int]
     type: FsActionType
+    path: str
+    crc32: int
+    list_offset: int
+    size: int
+    dest_path: str
     def __init__(self, type: _Optional[_Union[FsActionType, str]] = ..., path: _Optional[str] = ..., crc32: _Optional[int] = ..., list_offset: _Optional[int] = ..., size: _Optional[int] = ..., dest_path: _Optional[str] = ...) -> None: ...
 
 class FsActionResp(_message.Message):
-    __slots__ = ["crc32", "list", "size", "stat", "usage"]
+    __slots__ = ("stat", "crc32", "list", "usage", "filesystems", "size")
+    STAT_FIELD_NUMBER: _ClassVar[int]
     CRC32_FIELD_NUMBER: _ClassVar[int]
     LIST_FIELD_NUMBER: _ClassVar[int]
-    SIZE_FIELD_NUMBER: _ClassVar[int]
-    STAT_FIELD_NUMBER: _ClassVar[int]
     USAGE_FIELD_NUMBER: _ClassVar[int]
+    FILESYSTEMS_FIELD_NUMBER: _ClassVar[int]
+    SIZE_FIELD_NUMBER: _ClassVar[int]
+    stat: FsStat
     crc32: int
     list: FsDirentList
-    size: int
-    stat: FsStat
     usage: FsUsage
-    def __init__(self, stat: _Optional[_Union[FsStat, _Mapping]] = ..., crc32: _Optional[int] = ..., list: _Optional[_Union[FsDirentList, _Mapping]] = ..., usage: _Optional[_Union[FsUsage, _Mapping]] = ..., size: _Optional[int] = ...) -> None: ...
+    filesystems: FsFilesystemList
+    size: int
+    def __init__(self, stat: _Optional[_Union[FsStat, _Mapping]] = ..., crc32: _Optional[int] = ..., list: _Optional[_Union[FsDirentList, _Mapping]] = ..., usage: _Optional[_Union[FsUsage, _Mapping]] = ..., filesystems: _Optional[_Union[FsFilesystemList, _Mapping]] = ..., size: _Optional[int] = ...) -> None: ...
+
+class FsFilesystemEntry(_message.Message):
+    __slots__ = ("name", "size", "used")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    SIZE_FIELD_NUMBER: _ClassVar[int]
+    USED_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    size: int
+    used: int
+    def __init__(self, name: _Optional[str] = ..., size: _Optional[int] = ..., used: _Optional[int] = ...) -> None: ...
+
+class FsFilesystemList(_message.Message):
+    __slots__ = ("filesystems",)
+    FILESYSTEMS_FIELD_NUMBER: _ClassVar[int]
+    filesystems: _containers.RepeatedCompositeFieldContainer[FsFilesystemEntry]
+    def __init__(self, filesystems: _Optional[_Iterable[_Union[FsFilesystemEntry, _Mapping]]] = ...) -> None: ...
 
 class FsDirent(_message.Message):
-    __slots__ = ["is_dir", "name"]
-    IS_DIR_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("name", "is_dir")
     NAME_FIELD_NUMBER: _ClassVar[int]
-    is_dir: bool
+    IS_DIR_FIELD_NUMBER: _ClassVar[int]
     name: str
-    def __init__(self, name: _Optional[str] = ..., is_dir: bool = ...) -> None: ...
+    is_dir: bool
+    def __init__(self, name: _Optional[str] = ..., is_dir: _Optional[bool] = ...) -> None: ...
 
 class FsDirentList(_message.Message):
-    __slots__ = ["list", "total_size"]
+    __slots__ = ("list", "total_size")
     LIST_FIELD_NUMBER: _ClassVar[int]
     TOTAL_SIZE_FIELD_NUMBER: _ClassVar[int]
     list: _containers.RepeatedCompositeFieldContainer[FsDirent]
@@ -150,21 +230,21 @@ class FsDirentList(_message.Message):
     def __init__(self, list: _Optional[_Iterable[_Union[FsDirent, _Mapping]]] = ..., total_size: _Optional[int] = ...) -> None: ...
 
 class FsStat(_message.Message):
-    __slots__ = ["atime", "ctime", "is_dir", "mtime", "size"]
-    ATIME_FIELD_NUMBER: _ClassVar[int]
-    CTIME_FIELD_NUMBER: _ClassVar[int]
-    IS_DIR_FIELD_NUMBER: _ClassVar[int]
-    MTIME_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("size", "mtime", "ctime", "atime", "is_dir")
     SIZE_FIELD_NUMBER: _ClassVar[int]
-    atime: int
-    ctime: int
-    is_dir: bool
-    mtime: int
+    MTIME_FIELD_NUMBER: _ClassVar[int]
+    CTIME_FIELD_NUMBER: _ClassVar[int]
+    ATIME_FIELD_NUMBER: _ClassVar[int]
+    IS_DIR_FIELD_NUMBER: _ClassVar[int]
     size: int
-    def __init__(self, size: _Optional[int] = ..., mtime: _Optional[int] = ..., ctime: _Optional[int] = ..., atime: _Optional[int] = ..., is_dir: bool = ...) -> None: ...
+    mtime: int
+    ctime: int
+    atime: int
+    is_dir: bool
+    def __init__(self, size: _Optional[int] = ..., mtime: _Optional[int] = ..., ctime: _Optional[int] = ..., atime: _Optional[int] = ..., is_dir: _Optional[bool] = ...) -> None: ...
 
 class FsUsage(_message.Message):
-    __slots__ = ["size", "used"]
+    __slots__ = ("size", "used")
     SIZE_FIELD_NUMBER: _ClassVar[int]
     USED_FIELD_NUMBER: _ClassVar[int]
     size: int
@@ -172,31 +252,31 @@ class FsUsage(_message.Message):
     def __init__(self, size: _Optional[int] = ..., used: _Optional[int] = ...) -> None: ...
 
 class NvsActionReq(_message.Message):
-    __slots__ = ["key", "list_offset", "namespc", "read_type", "type", "wdata"]
-    KEY_FIELD_NUMBER: _ClassVar[int]
-    LIST_OFFSET_FIELD_NUMBER: _ClassVar[int]
-    NAMESPC_FIELD_NUMBER: _ClassVar[int]
-    READ_TYPE_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("type", "namespc", "key", "wdata", "list_offset", "read_type")
     TYPE_FIELD_NUMBER: _ClassVar[int]
+    NAMESPC_FIELD_NUMBER: _ClassVar[int]
+    KEY_FIELD_NUMBER: _ClassVar[int]
     WDATA_FIELD_NUMBER: _ClassVar[int]
-    key: str
-    list_offset: int
-    namespc: str
-    read_type: NvsValueType
+    LIST_OFFSET_FIELD_NUMBER: _ClassVar[int]
+    READ_TYPE_FIELD_NUMBER: _ClassVar[int]
     type: NvsActionType
+    namespc: str
+    key: str
     wdata: NvsValue
+    list_offset: int
+    read_type: NvsValueType
     def __init__(self, type: _Optional[_Union[NvsActionType, str]] = ..., namespc: _Optional[str] = ..., key: _Optional[str] = ..., wdata: _Optional[_Union[NvsValue, _Mapping]] = ..., list_offset: _Optional[int] = ..., read_type: _Optional[_Union[NvsValueType, str]] = ...) -> None: ...
 
 class NvsActionResp(_message.Message):
-    __slots__ = ["entries", "rdata"]
-    ENTRIES_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("rdata", "entries")
     RDATA_FIELD_NUMBER: _ClassVar[int]
-    entries: NvsEntriesList
+    ENTRIES_FIELD_NUMBER: _ClassVar[int]
     rdata: NvsValue
+    entries: NvsEntriesList
     def __init__(self, rdata: _Optional[_Union[NvsValue, _Mapping]] = ..., entries: _Optional[_Union[NvsEntriesList, _Mapping]] = ...) -> None: ...
 
 class NvsEntriesList(_message.Message):
-    __slots__ = ["entries", "total_entries"]
+    __slots__ = ("entries", "total_entries")
     ENTRIES_FIELD_NUMBER: _ClassVar[int]
     TOTAL_ENTRIES_FIELD_NUMBER: _ClassVar[int]
     entries: _containers.RepeatedCompositeFieldContainer[NvsEntry]
@@ -204,117 +284,147 @@ class NvsEntriesList(_message.Message):
     def __init__(self, entries: _Optional[_Iterable[_Union[NvsEntry, _Mapping]]] = ..., total_entries: _Optional[int] = ...) -> None: ...
 
 class NvsEntry(_message.Message):
-    __slots__ = ["key", "namespc", "type"]
-    KEY_FIELD_NUMBER: _ClassVar[int]
-    NAMESPC_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("type", "namespc", "key")
     TYPE_FIELD_NUMBER: _ClassVar[int]
-    key: str
-    namespc: str
+    NAMESPC_FIELD_NUMBER: _ClassVar[int]
+    KEY_FIELD_NUMBER: _ClassVar[int]
     type: NvsValueType
+    namespc: str
+    key: str
     def __init__(self, type: _Optional[_Union[NvsValueType, str]] = ..., namespc: _Optional[str] = ..., key: _Optional[str] = ...) -> None: ...
 
 class NvsValue(_message.Message):
-    __slots__ = ["blobval", "numericval", "stringval", "type"]
-    BLOBVAL_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("numericval", "stringval", "blobval", "type")
     NUMERICVAL_FIELD_NUMBER: _ClassVar[int]
     STRINGVAL_FIELD_NUMBER: _ClassVar[int]
+    BLOBVAL_FIELD_NUMBER: _ClassVar[int]
     TYPE_FIELD_NUMBER: _ClassVar[int]
-    blobval: bytes
     numericval: int
     stringval: str
+    blobval: bytes
     type: NvsValueType
     def __init__(self, numericval: _Optional[int] = ..., stringval: _Optional[str] = ..., blobval: _Optional[bytes] = ..., type: _Optional[_Union[NvsValueType, str]] = ...) -> None: ...
 
 class Packet(_message.Message):
-    __slots__ = ["request", "response", "serial", "sync"]
+    __slots__ = ("request", "response", "sync", "serial")
     REQUEST_FIELD_NUMBER: _ClassVar[int]
     RESPONSE_FIELD_NUMBER: _ClassVar[int]
-    SERIAL_FIELD_NUMBER: _ClassVar[int]
     SYNC_FIELD_NUMBER: _ClassVar[int]
+    SERIAL_FIELD_NUMBER: _ClassVar[int]
     request: Request
     response: Response
-    serial: int
     sync: bool
-    def __init__(self, request: _Optional[_Union[Request, _Mapping]] = ..., response: _Optional[_Union[Response, _Mapping]] = ..., sync: bool = ..., serial: _Optional[int] = ...) -> None: ...
+    serial: int
+    def __init__(self, request: _Optional[_Union[Request, _Mapping]] = ..., response: _Optional[_Union[Response, _Mapping]] = ..., sync: _Optional[bool] = ..., serial: _Optional[int] = ...) -> None: ...
 
 class Request(_message.Message):
-    __slots__ = ["appfs_action", "fs_action", "nvs_action", "set_usb_mode", "start_app", "upload_chunk", "version_req", "xfer_ctrl"]
+    __slots__ = ("upload_chunk", "appfs_action", "fs_action", "nvs_action", "start_app", "xfer_ctrl", "version_req", "set_usb_mode", "device_info")
+    UPLOAD_CHUNK_FIELD_NUMBER: _ClassVar[int]
     APPFS_ACTION_FIELD_NUMBER: _ClassVar[int]
     FS_ACTION_FIELD_NUMBER: _ClassVar[int]
     NVS_ACTION_FIELD_NUMBER: _ClassVar[int]
-    SET_USB_MODE_FIELD_NUMBER: _ClassVar[int]
     START_APP_FIELD_NUMBER: _ClassVar[int]
-    UPLOAD_CHUNK_FIELD_NUMBER: _ClassVar[int]
-    VERSION_REQ_FIELD_NUMBER: _ClassVar[int]
     XFER_CTRL_FIELD_NUMBER: _ClassVar[int]
+    VERSION_REQ_FIELD_NUMBER: _ClassVar[int]
+    SET_USB_MODE_FIELD_NUMBER: _ClassVar[int]
+    DEVICE_INFO_FIELD_NUMBER: _ClassVar[int]
+    upload_chunk: Chunk
     appfs_action: AppfsActionReq
     fs_action: FsActionReq
     nvs_action: NvsActionReq
-    set_usb_mode: SetUsbModeReq
     start_app: StartAppReq
-    upload_chunk: Chunk
-    version_req: VersionReq
     xfer_ctrl: XferReq
-    def __init__(self, upload_chunk: _Optional[_Union[Chunk, _Mapping]] = ..., appfs_action: _Optional[_Union[AppfsActionReq, _Mapping]] = ..., fs_action: _Optional[_Union[FsActionReq, _Mapping]] = ..., nvs_action: _Optional[_Union[NvsActionReq, _Mapping]] = ..., start_app: _Optional[_Union[StartAppReq, _Mapping]] = ..., xfer_ctrl: _Optional[_Union[XferReq, str]] = ..., version_req: _Optional[_Union[VersionReq, _Mapping]] = ..., set_usb_mode: _Optional[_Union[SetUsbModeReq, _Mapping]] = ...) -> None: ...
+    version_req: VersionReq
+    set_usb_mode: SetUsbModeReq
+    device_info: DeviceInfoReq
+    def __init__(self, upload_chunk: _Optional[_Union[Chunk, _Mapping]] = ..., appfs_action: _Optional[_Union[AppfsActionReq, _Mapping]] = ..., fs_action: _Optional[_Union[FsActionReq, _Mapping]] = ..., nvs_action: _Optional[_Union[NvsActionReq, _Mapping]] = ..., start_app: _Optional[_Union[StartAppReq, _Mapping]] = ..., xfer_ctrl: _Optional[_Union[XferReq, str]] = ..., version_req: _Optional[_Union[VersionReq, _Mapping]] = ..., set_usb_mode: _Optional[_Union[SetUsbModeReq, _Mapping]] = ..., device_info: _Optional[_Union[DeviceInfoReq, _Mapping]] = ...) -> None: ...
 
 class Response(_message.Message):
-    __slots__ = ["appfs_resp", "download_chunk", "fs_resp", "nvs_resp", "status_code", "version_resp"]
-    APPFS_RESP_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("download_chunk", "appfs_resp", "fs_resp", "nvs_resp", "version_resp", "device_info_resp", "status_code")
     DOWNLOAD_CHUNK_FIELD_NUMBER: _ClassVar[int]
+    APPFS_RESP_FIELD_NUMBER: _ClassVar[int]
     FS_RESP_FIELD_NUMBER: _ClassVar[int]
     NVS_RESP_FIELD_NUMBER: _ClassVar[int]
-    STATUS_CODE_FIELD_NUMBER: _ClassVar[int]
     VERSION_RESP_FIELD_NUMBER: _ClassVar[int]
-    appfs_resp: AppfsActionResp
+    DEVICE_INFO_RESP_FIELD_NUMBER: _ClassVar[int]
+    STATUS_CODE_FIELD_NUMBER: _ClassVar[int]
     download_chunk: Chunk
+    appfs_resp: AppfsActionResp
     fs_resp: FsActionResp
     nvs_resp: NvsActionResp
-    status_code: StatusCode
     version_resp: VersionResp
-    def __init__(self, download_chunk: _Optional[_Union[Chunk, _Mapping]] = ..., appfs_resp: _Optional[_Union[AppfsActionResp, _Mapping]] = ..., fs_resp: _Optional[_Union[FsActionResp, _Mapping]] = ..., nvs_resp: _Optional[_Union[NvsActionResp, _Mapping]] = ..., version_resp: _Optional[_Union[VersionResp, _Mapping]] = ..., status_code: _Optional[_Union[StatusCode, str]] = ...) -> None: ...
+    device_info_resp: DeviceInfoResp
+    status_code: StatusCode
+    def __init__(self, download_chunk: _Optional[_Union[Chunk, _Mapping]] = ..., appfs_resp: _Optional[_Union[AppfsActionResp, _Mapping]] = ..., fs_resp: _Optional[_Union[FsActionResp, _Mapping]] = ..., nvs_resp: _Optional[_Union[NvsActionResp, _Mapping]] = ..., version_resp: _Optional[_Union[VersionResp, _Mapping]] = ..., device_info_resp: _Optional[_Union[DeviceInfoResp, _Mapping]] = ..., status_code: _Optional[_Union[StatusCode, str]] = ...) -> None: ...
+
+class StartAppReq(_message.Message):
+    __slots__ = ("slug", "arg")
+    SLUG_FIELD_NUMBER: _ClassVar[int]
+    ARG_FIELD_NUMBER: _ClassVar[int]
+    slug: str
+    arg: str
+    def __init__(self, slug: _Optional[str] = ..., arg: _Optional[str] = ...) -> None: ...
 
 class SetUsbModeReq(_message.Message):
-    __slots__ = ["mode"]
+    __slots__ = ("mode",)
     MODE_FIELD_NUMBER: _ClassVar[int]
     mode: UsbMode
     def __init__(self, mode: _Optional[_Union[UsbMode, str]] = ...) -> None: ...
 
-class StartAppReq(_message.Message):
-    __slots__ = ["arg", "slug"]
-    ARG_FIELD_NUMBER: _ClassVar[int]
-    SLUG_FIELD_NUMBER: _ClassVar[int]
-    arg: str
-    slug: str
-    def __init__(self, slug: _Optional[str] = ..., arg: _Optional[str] = ...) -> None: ...
-
 class VersionReq(_message.Message):
-    __slots__ = ["client_version"]
+    __slots__ = ("client_version",)
     CLIENT_VERSION_FIELD_NUMBER: _ClassVar[int]
     client_version: int
     def __init__(self, client_version: _Optional[int] = ...) -> None: ...
 
 class VersionResp(_message.Message):
-    __slots__ = ["negotiated_version", "server_version"]
-    NEGOTIATED_VERSION_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("server_version", "negotiated_version")
     SERVER_VERSION_FIELD_NUMBER: _ClassVar[int]
-    negotiated_version: int
+    NEGOTIATED_VERSION_FIELD_NUMBER: _ClassVar[int]
     server_version: int
+    negotiated_version: int
     def __init__(self, server_version: _Optional[int] = ..., negotiated_version: _Optional[int] = ...) -> None: ...
 
-class FsActionType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
-    __slots__ = []
+class DeviceInfoReq(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
 
-class NvsActionType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
-    __slots__ = []
+class DeviceInfoResp(_message.Message):
+    __slots__ = ("launcher_version", "radio_firmware_version", "coprocessor_firmware_version", "identity", "board_name")
+    LAUNCHER_VERSION_FIELD_NUMBER: _ClassVar[int]
+    RADIO_FIRMWARE_VERSION_FIELD_NUMBER: _ClassVar[int]
+    COPROCESSOR_FIRMWARE_VERSION_FIELD_NUMBER: _ClassVar[int]
+    IDENTITY_FIELD_NUMBER: _ClassVar[int]
+    BOARD_NAME_FIELD_NUMBER: _ClassVar[int]
+    launcher_version: str
+    radio_firmware_version: str
+    coprocessor_firmware_version: str
+    identity: HardwareIdentity
+    board_name: str
+    def __init__(self, launcher_version: _Optional[str] = ..., radio_firmware_version: _Optional[str] = ..., coprocessor_firmware_version: _Optional[str] = ..., identity: _Optional[_Union[HardwareIdentity, _Mapping]] = ..., board_name: _Optional[str] = ...) -> None: ...
 
-class NvsValueType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
-    __slots__ = []
-
-class StatusCode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
-    __slots__ = []
-
-class UsbMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
-    __slots__ = []
-
-class XferReq(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
-    __slots__ = []
+class HardwareIdentity(_message.Message):
+    __slots__ = ("name", "vendor", "revision", "color", "region", "lora_module", "lcd_type", "uid", "mac", "waver_rev_major", "waver_rev_minor")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    VENDOR_FIELD_NUMBER: _ClassVar[int]
+    REVISION_FIELD_NUMBER: _ClassVar[int]
+    COLOR_FIELD_NUMBER: _ClassVar[int]
+    REGION_FIELD_NUMBER: _ClassVar[int]
+    LORA_MODULE_FIELD_NUMBER: _ClassVar[int]
+    LCD_TYPE_FIELD_NUMBER: _ClassVar[int]
+    UID_FIELD_NUMBER: _ClassVar[int]
+    MAC_FIELD_NUMBER: _ClassVar[int]
+    WAVER_REV_MAJOR_FIELD_NUMBER: _ClassVar[int]
+    WAVER_REV_MINOR_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    vendor: str
+    revision: int
+    color: str
+    region: str
+    lora_module: str
+    lcd_type: str
+    uid: bytes
+    mac: bytes
+    waver_rev_major: int
+    waver_rev_minor: int
+    def __init__(self, name: _Optional[str] = ..., vendor: _Optional[str] = ..., revision: _Optional[int] = ..., color: _Optional[str] = ..., region: _Optional[str] = ..., lora_module: _Optional[str] = ..., lcd_type: _Optional[str] = ..., uid: _Optional[bytes] = ..., mac: _Optional[bytes] = ..., waver_rev_major: _Optional[int] = ..., waver_rev_minor: _Optional[int] = ...) -> None: ...

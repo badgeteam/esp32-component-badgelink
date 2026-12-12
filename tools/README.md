@@ -123,6 +123,34 @@ To start an app on the AppFS partition you can use the `start` command:
 
 In which the `synthwave` argument is the slug name of the app to start.
 
+### Device information
+
+To show information about the device, such as firmware versions and hardware identity, you can use the `info` command:
+
+```
+./badgelink.sh info
+```
+
+Example output:
+
+```
+Board name:            Tanmatsu
+Launcher version:      v0.3.1-53-g3ceac92-dirty
+Radio firmware:        v3.4.0
+Coprocessor firmware:  r9
+Hardware identity:
+  Name:        Tanmatsu
+  Vendor:      Nicolai Electronics
+  Revision:    3
+  Color:       Orange - Black
+  Region:      EU
+  LoRa module: E22-900M22S (SX1262)
+  LCD type:    LH397K-IC01
+  UID:         1035ba85fff22dd996391654f0401539
+  MAC:         30:ed:a0:e0:f2:f1
+  WAVER rev:   1.0
+```
+
 ### NVS (Non-volitile storage)
 
 NVS is a partition on the flash which contains a key-value store for settings. Using BadgeLink you can list which keys are in use and read, write and delete the entries.
@@ -262,5 +290,22 @@ To retrieve a file from the device you can use the `download` command.
 
 ```
 ./badgelink.sh fs download /int/example.txt downloaded_file.txt
+```
+
+#### Filesystem usage
+
+To show the size and usage of every currently-mounted filesystem (internal flash and SD card, if inserted) you can use the `info` command:
+
+```
+./badgelink.sh fs info
+```
+
+Example output:
+
+```
+filesystem | used    | size     | use%
+-----------+---------+----------+-----
+/int       | 308K    | 3900K    | 7.9%
+/sd        | 314016K | 3477776K | 9.0%
 ```
 
